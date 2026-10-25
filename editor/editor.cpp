@@ -69,6 +69,21 @@ namespace REngine::Editor {
 		barrier.subresourceRange.levelCount = 1;
 
 		editorCamera = Core::Camera(1., glm::vec3(0., 0., 6.), true);
+		sceneTree = std::make_shared<Scene::SceneTree>();
+		sceneTree->SetRoot(std::shared_ptr<Scene::Node>(new Scene::Node()));
+
+		auto grid = std::shared_ptr<Grid>(new Grid());
+		grid->SetDrawOrder(1);
+		sceneTree->GetRoot()->AddChild(grid);
+		grid->Create(*swapchain, editorViewRP);
+		grid->editorOnly = true;
+		grid->renderMask = 1 << 31;
+
+		auto camera = std::shared_ptr<Core::Camera>(new Core::Camera());
+		sceneTree->GetRoot()->AddChild(camera);
+		sceneTree->SetActiveCamera(camera);
+		camera->Rotation(glm::vec3(0., std::numbers::pi, 0.));
+		camera->Position(glm::vec3(0.f, 0.7f, 0.f));
 	}
 	
 	void Editor::AddTextures(vk::Sampler sampler) {
@@ -96,6 +111,7 @@ namespace REngine::Editor {
 			gameView.Stop();
 			gameRunning = false;
 		}
+		sceneTree->Update(); // FIXME: this shouldn't be here
 		auto cb = Core::RenderStore::Get().lock()->cb;
 		if (Input::Mouse::Scroll() != 0.f) {
 			orbitDistance -= Input::Mouse::Scroll() * (Input::Keyboard::IsDown(GLFW_KEY_LEFT_SHIFT) ? SCROLL_FAST_SENSITIVITY : SCROLL_SENSITIVITY);
@@ -114,13 +130,13 @@ namespace REngine::Editor {
 		}
 
 		if (gameRunning) {
-			gameView.Render(*Scene::SceneTree::Current());
+			gameView.Render();
 		}
 
 
 		auto info = Core::Instance::GetInfo();
 		editorViewRP.Begin(info.swapchainExtent, info.currentFb);
-		Scene::SceneTree::Current()->CallDrawlist([&cb, this](Scene::Drawable &j) {
+		sceneTree->CallDrawlist([&cb, this](Scene::Drawable &j) {
 			if (j.renderMask & (1 | 1 << 31)) {
 				j.DrawFromView(cb.GetBuffer(), editorCamera);
 			}
@@ -185,13 +201,14 @@ namespace REngine::Editor {
 			if (ImGui::Button("Run")) {
 				gameRunning = true;
 				gameView.Initialize();
+				gameView.SetTree(sceneTree);
 				GetInGameImages();
 			}
 		}
 		ImGui::End();
 
-		sceneTree.Gui();
-		inspector.Gui(sceneTree.GetSelected());
+		sceneTreeGui.Gui(sceneTree);
+		inspector.Gui(sceneTreeGui.GetSelected());
 
 		ImGui::Render();
 		
@@ -200,16 +217,20 @@ namespace REngine::Editor {
 		renderPass.End();
 
 		if (Input::Keyboard::IsDown(GLFW_KEY_LEFT_CONTROL) && Input::Keyboard::IsJustPressed(GLFW_KEY_S)) {
-			serializer.SerializeTree(*Scene::SceneTree::Current());
+			serializer.SerializeTree(*sceneTree);
 		}
 	}
 
 	void Editor::Recreate() {
+		sceneTree->CallDrawlist([](Scene::Drawable &d) {
+			d.Recreate();
+		}); // FIXME: should be reworked
 		renderedEditorViews.clear();
 		AddTextures(sampler);
 	}
 
 	void Editor::Destroy() {
+		sceneTree->Destroy();
 		renderPass.Destroy();
 		editorViewRP.Destroy();
 		gameView.Stop();

@@ -13,10 +13,6 @@ namespace REngine::Core {
 		vk::Device device;
 		Pipeline pipeline;
 		Renderer renderer;
-		std::shared_ptr<Scene::SceneTree> tree;
-		std::shared_ptr<Scene::TextureMesh> testLevel;
-		std::shared_ptr<Camera> camera;
-		std::shared_ptr<Editor::Grid> grid;
 		ScriptEngine scriptEngine;
 
 		void Init();

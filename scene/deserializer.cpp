@@ -3,6 +3,7 @@
 #include "mesh.hpp"
 #include "portalMesh.hpp"
 #include "portal.hpp"
+#include "sceneTree.hpp"
 #include <algorithm>
 #include <memory>
 #include <stdexcept>
@@ -42,7 +43,7 @@ namespace REngine::Scene {
 			std::cerr << "Scene not found!";
 			return nullptr;
 		}
-		// std::shared_ptr<SceneTree> tree = std::shared_ptr<SceneTree>(new SceneTree());
+		std::shared_ptr<SceneTree> tree = std::shared_ptr<SceneTree>(new SceneTree());
 
 		toml::array names = *tbl["nodes"].as_array();
 		std::vector<std::pair<std::shared_ptr<Node>, int64_t>> storage;
@@ -56,10 +57,10 @@ namespace REngine::Scene {
 			bool spawned = false;
 			std::shared_ptr<Node> node;
 			if (id == 0) {
-				node = SceneTree::Current()->GetRoot();
+				node = tree->GetRoot();
 			}
 			else {
-				node = SceneTree::Current()->Find(id, *SceneTree::Current()->GetRoot());
+				node = tree->Find(id, *tree->GetRoot());
 			}
 			if (!node) {
 				if (type != "PortalMesh" && type != "Portal") throw std::runtime_error(std::format("Can't find node with ID: {}", id));
@@ -89,13 +90,13 @@ namespace REngine::Scene {
 		std::sort(storage.begin(), storage.end(), [](std::pair<std::shared_ptr<Node>, int64_t> &a, std::pair<std::shared_ptr<Node>, int64_t> &b) { return a.first->id < b.first->id; });
 		for(auto i : storage) {
 			std::shared_ptr<Node> p;
-			if (i.second == 0) p = SceneTree::Current()->GetRoot();
-			else p = SceneTree::Current()->Find(i.second, *SceneTree::Current()->GetRoot());
+			if (i.second == 0) p = tree->GetRoot();
+			else p = tree->Find(i.second, *tree->GetRoot());
 			p->AddChild(i.first);
 		}
 
 		for (auto i : portalPairs) {
-			std::shared_ptr<Portal> p = std::dynamic_pointer_cast<Portal>(SceneTree::Current()->Find(i.second, *SceneTree::Current()->GetRoot()));
+			std::shared_ptr<Portal> p = std::dynamic_pointer_cast<Portal>(tree->Find(i.second, *tree->GetRoot()));
 			i.first->SetPair(p);
 		}
 		

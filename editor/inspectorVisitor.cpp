@@ -52,7 +52,7 @@ namespace REngine::Editor {
 		if (ImGui::BeginDragDropTarget()) {
             if (const ImGuiPayload* payload = ImGui::AcceptDragDropPayload("NODE")) {
 				int64_t id = *(int64_t*)(payload->Data);
-				std::shared_ptr<Scene::Node> n = Scene::SceneTree::Current()->Find(id, *Scene::SceneTree::Current()->GetRoot());
+				std::shared_ptr<Scene::Node> n = node->sceneTree->Find(id, *node->sceneTree->GetRoot());
 				// fixme: id's should everywhere be uint32_t
 				std::shared_ptr<Scene::Portal> portal = std::dynamic_pointer_cast<Scene::Portal>(n);
 				if (portal) {

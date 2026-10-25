@@ -3,6 +3,7 @@
 #include "core/renderStore.hpp"
 #include "scene/sceneTree.hpp"
 #include "vulkan/vulkan_handles.hpp"
+#include <memory>
 
 namespace REngine::Editor {
 	void GameView::Initialize() {
@@ -12,15 +13,19 @@ namespace REngine::Editor {
 		running = true;
 	}
 
-	void GameView::Render(Scene::SceneTree &sceneTree) {
+	void GameView::SetTree(std::shared_ptr<Scene::SceneTree> tree) {
+		this->tree = tree;
+	}
+
+	void GameView::Render() {
 		auto cb = Core::RenderStore::Get().lock()->cb;
 		auto info = Core::Instance::GetInfo();
 		renderPass.Begin(info.swapchainExtent, info.currentFb);
-		std::shared_ptr<Core::Camera> camera = sceneTree.ActiveCamera();
+		std::shared_ptr<Core::Camera> camera = tree->ActiveCamera();
 		
 		float aspect = float(width) / height;
 		if (abs(aspect - camera->Aspect()) > 0.001) camera->Aspect(aspect);
-		Scene::SceneTree::Current()->CallDrawlist([&cb, &camera](Scene::Drawable &j) {
+		tree->CallDrawlist([&cb, &camera](Scene::Drawable &j) {
 			if (j.renderMask & (1)) {
 				j.DrawFromView(cb.GetBuffer(), *camera);
 			}

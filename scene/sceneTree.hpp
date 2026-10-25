@@ -14,7 +14,6 @@ namespace REngine::Scene {
 		SceneTree(const SceneTree&) = delete;
 		SceneTree &operator=(const SceneTree&) = delete;
 		
-		inline static SceneTree *current;
 		std::shared_ptr<Core::Camera> activeCamera;
 		std::shared_ptr<Node> root;
 		
@@ -23,8 +22,6 @@ namespace REngine::Scene {
 		
 	public:
 		SceneTree() = default;
-		static SceneTree *Current();
-		void SetCurrent();
 		std::shared_ptr<Core::Camera> ActiveCamera();
 		void SetActiveCamera(std::shared_ptr<Core::Camera> camera);
 
@@ -38,6 +35,7 @@ namespace REngine::Scene {
 		void PostDraw(Core::CommandBuffer &cb);
 		void CallDrawlist(std::function<void(Drawable &)>);
 		void Update();
+		void Start();
 		void Destroy();
 
 		//TODO: later i would probably need to be able to differentiate between node / node2d / node3d roots

@@ -39,7 +39,7 @@ namespace REngine::Scene {
 
 	void Mesh::Draw(vk::CommandBuffer cb) {
 		if (!visible) return;
-		Bind(cb, *SceneTree::Current()->ActiveCamera());
+		Bind(cb, *sceneTree->ActiveCamera());
 		cb.drawIndexed(indicesSize, 1, 0, 0, 0);
 	}
 	

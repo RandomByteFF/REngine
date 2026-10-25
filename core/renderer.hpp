@@ -35,7 +35,7 @@ namespace REngine::Core {
 		const Swapchain GetSwapchain() const;
 		const RenderPass GetRenderPass();
 		static vk::Sampler Sampler();
-		void Render(Scene::SceneTree &sceneTree, Camera &camera);
+		void Render();
 		void RecreateSwapchain();
 		float AspectRatio();
 

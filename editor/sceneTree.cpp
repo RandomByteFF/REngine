@@ -42,8 +42,8 @@ namespace REngine::Editor {
 		}
 	}
 
-	void SceneTree::Gui() {
-		auto root = Scene::SceneTree::Current()->GetRoot();
+	void SceneTree::Gui(std::shared_ptr<Scene::SceneTree> tree) {
+		auto root = tree->GetRoot();
 		ImGui::Begin("Scene tree");
 		int id = -1;
 		TraverseNode(root, id);
@@ -56,7 +56,7 @@ namespace REngine::Editor {
 				candidate = std::nullopt;
 			}
 		}
-		GenericPopup();
+		GenericPopup(tree);
 		ImGui::End();
 	}
 
@@ -64,7 +64,7 @@ namespace REngine::Editor {
 		return selected;
 	}
 
-	void SceneTree::GenericPopup() {
+	void SceneTree::GenericPopup(std::shared_ptr<Scene::SceneTree> tree) {
 		int selected = -1;
 		if (ImGui::IsMouseReleased(ImGuiMouseButton_Right)) {
 			ImGui::OpenPopup("sceneTreeGeneric");
@@ -83,7 +83,7 @@ namespace REngine::Editor {
 
 		if (selected == 0) {
 			auto newNode = std::dynamic_pointer_cast<Scene::Node>(std::make_shared<Scene::Portal>());
-			Scene::SceneTree::Current()->GetRoot()->AddChild(newNode);
+			tree->GetRoot()->AddChild(newNode);
 			auto mesh = std::make_shared<Scene::PortalMesh>();
 			newNode->AddChild(mesh);
 		}

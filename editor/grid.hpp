@@ -23,5 +23,6 @@ namespace REngine::Editor {
 		void Draw(vk::CommandBuffer cb) override;
 		void DrawFromView(vk::CommandBuffer cb, Core::Camera &camera) override;
 		void Destroy() override;
+		void EnteredTree() override;
 	};
 }

@@ -18,7 +18,7 @@ namespace REngine::Scene {
 	void Portal::EnteredTree() {
 		Node3D::EnteredTree();
 		std::string p = "Player";
-		player = std::dynamic_pointer_cast<Player>(SceneTree::Current()->Find(p, *SceneTree::Current()->GetRoot()));
+		player = std::dynamic_pointer_cast<Player>(sceneTree->Find(p, *sceneTree->GetRoot()));
 
 		wasAhead = glm::dot(Forward(), glm::normalize(player->GlobalPosition() - GlobalPosition())) > 0;
 	}
@@ -38,7 +38,7 @@ namespace REngine::Scene {
 	}
 
 	void Portal::UpdateCamera() {
-		std::shared_ptr<Core::Camera> mainCamera = SceneTree::Current()->ActiveCamera();
+		std::shared_ptr<Core::Camera> mainCamera = sceneTree->ActiveCamera();
 		glm::vec3 scale;
 		glm::quat rotation;
 		glm::vec3 translation;

@@ -3,14 +3,6 @@
 #include "node.hpp"
 
 namespace REngine::Scene {
-	SceneTree *SceneTree::Current() {
-		assert(current != nullptr);
-		return current;
-	}
-
-	void SceneTree::SetCurrent() {
-		current = this;
-	}
 	std::shared_ptr<Core::Camera> SceneTree::ActiveCamera() {
 		return activeCamera;
 	}
@@ -78,6 +70,10 @@ namespace REngine::Scene {
 
 	void SceneTree::Update() {
 		root->Update();
+	}
+
+	void SceneTree::Start() {
+
 	}
 
 	void SceneTree::Destroy() {

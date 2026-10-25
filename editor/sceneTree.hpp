@@ -1,5 +1,6 @@
 #pragma once
 #include "scene/node.hpp"
+#include "scene/sceneTree.hpp"
 #include <optional>
 
 namespace REngine::Editor {
@@ -8,9 +9,9 @@ namespace REngine::Editor {
 		std::optional<std::shared_ptr<Scene::Node>> selected;
 		std::optional<std::shared_ptr<Scene::Node>> candidate;
 		bool dragging = false;
-		void GenericPopup();
+		void GenericPopup(std::shared_ptr<Scene::SceneTree> tree);
 	public:
-		void Gui();
+		void Gui(std::shared_ptr<Scene::SceneTree>);
 		std::optional<std::shared_ptr<Scene::Node>> GetSelected();
 	};
 }

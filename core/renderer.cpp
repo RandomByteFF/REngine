@@ -47,7 +47,7 @@ namespace REngine::Core {
 		return sampler;
 	}
 
-	void Renderer::Render(Scene::SceneTree &sceneTree, Camera &camera) {
+	void Renderer::Render() {
 		vk::Result res = device.waitForFences(1, &inFlightFences[currentFrame], true, std::numeric_limits<uint64_t>::max());
 		if (res != vk::Result::eSuccess) throw std::runtime_error("Failed to wait for fence");
 		
@@ -80,7 +80,7 @@ namespace REngine::Core {
 		cb.Reset();
 		cb.Begin();
 
-		sceneTree.PreDraw(cb);
+		// sceneTree.PreDraw(cb);
 	
 		registry.Bind(cb);
 
@@ -88,7 +88,7 @@ namespace REngine::Core {
 		editor.Render(imageIndex, swapchain->Extent());
 		#endif
 
-		sceneTree.PostDraw(cb);
+		// sceneTree.PostDraw(cb);
 		
 		cb.End();
 		
@@ -210,9 +210,6 @@ namespace REngine::Core {
 		swapchain->Destroy();
 		swapchain->CreateSwapchain();
 		RenderTarget::RecreateAll();
-		Scene::SceneTree::Current()->CallDrawlist([](Scene::Drawable &d) {
-			d.Recreate();
-		});
 		#ifdef EDITOR
 		editor.Recreate();
 		#endif

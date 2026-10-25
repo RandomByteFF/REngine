@@ -7,7 +7,6 @@
 
 namespace REngine::Editor {
 	void Grid::Create(Core::Swapchain swapchain, Core::RenderPass renderPass) {
-		Scene::Drawable::Initialize(Scene::SceneTree::Current());
 		pipeline = std::make_shared<Core::Pipeline>();
 		pipeline->SetLayout({{vk::DescriptorType::eUniformBuffer, vk::ShaderStageFlagBits::eVertex}});
 		pipeline->SetSampleCount(Core::Instance::GetInfo().maxMsaa);
@@ -37,7 +36,7 @@ namespace REngine::Editor {
 	}
 	
 	void Grid::Draw(vk::CommandBuffer cb) {
-		Bind(cb, *Scene::SceneTree::Current()->ActiveCamera());
+		Bind(cb, *sceneTree->ActiveCamera());
 		cb.draw(6, 1, 0, 0);
 	}
 	
@@ -54,5 +53,10 @@ namespace REngine::Editor {
 		}
 		pipeline->Destroy();
 		pipeline = nullptr;
+	}
+
+	void Grid::EnteredTree() {
+		Node3D::EnteredTree();
+		Scene::Drawable::Initialize(sceneTree);
 	}
 }

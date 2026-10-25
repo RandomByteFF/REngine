@@ -5,6 +5,7 @@
 #include "core/instance.hpp"
 #include "core/swapchain.hpp"
 #include "core/commandBuffer.hpp"
+#include "scene/sceneTree.hpp"
 #include "sceneTree.hpp"
 #include "grid.hpp"
 #include <memory>
@@ -26,7 +27,8 @@ namespace REngine::Editor {
 		vk::ImageMemoryBarrier barrier;
 		std::vector<vk::DescriptorSet> renderedEditorViews;
 		std::vector<vk::DescriptorSet> renderedInGameViews;
-		SceneTree sceneTree;
+		std::shared_ptr<Scene::SceneTree> sceneTree;
+		SceneTree sceneTreeGui;
 		Inspector inspector;
 		Serializer serializer;
 		vk::Sampler sampler;
