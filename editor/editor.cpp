@@ -1,6 +1,7 @@
 #include "editor.hpp"
 
 #include "GLFW/glfw3.h"
+#include "ImGuizmo.h"
 #include "core/renderPass.hpp"
 #include "core/renderStore.hpp"
 #include "core/time.hpp"
@@ -10,11 +11,14 @@
 #include "core/instance.hpp"
 #include "input/keyboard.hpp"
 #include "input/mouse.hpp"
+#include "scene/node.hpp"
 #include "scene/sceneTree.hpp"
 #include "theme.hpp"
 #include "vulkan/vulkan_core.h"
 #include "vulkan/vulkan_enums.hpp"
 #include "vulkan/vulkan_structs.hpp"
+#include <glm/gtc/type_ptr.hpp>
+#include <memory>
 
 namespace {
 	constexpr float MOUSE_SENSITIVITY = 0.003f;
@@ -146,6 +150,11 @@ namespace REngine::Editor {
 		ImGui_ImplVulkan_NewFrame();
 		ImGui_ImplGlfw_NewFrame();
 		ImGui::NewFrame();
+		ImGuizmo::BeginFrame();
+		if (Input::Keyboard::IsDown(GLFW_KEY_W)) op = ImGuizmo::TRANSLATE;
+		if (Input::Keyboard::IsDown(GLFW_KEY_E)) op = ImGuizmo::ROTATE;
+		if (Input::Keyboard::IsDown(GLFW_KEY_R)) op = ImGuizmo::SCALE;
+		
         const ImGuiViewport* viewport = ImGui::GetMainViewport();
         ImGui::SetNextWindowPos(viewport->WorkPos);
         ImGui::SetNextWindowSize(viewport->WorkSize);
@@ -161,11 +170,44 @@ namespace REngine::Editor {
 		ImGui::Begin("Editor");
 		
 		ImVec2 size = ImGui::GetWindowSize();
+		ImVec2 pos = ImGui::GetWindowPos();
 		float aspect = float(size.x / size.y);
 		if (abs(aspect - editorCamera.Aspect()) > 0.001) editorCamera.Aspect(aspect);
 		size.x -= 20;
 		size.y -= 40;
 		ImGui::Image(ImTextureID(VkDescriptorSet(renderedEditorViews[imageIndex])), size);
+
+		ImGuizmo::SetOrthographic(false);
+		ImGuizmo::SetDrawlist();
+		ImGuizmo::SetRect(pos.x, pos.y, size.x, size.y);
+		glm::mat4 gizmoProj = editorCamera.P();
+		gizmoProj[1][1] *= -1;
+
+		if (sceneTreeGui.GetSelected().has_value()) {
+			auto node = *sceneTreeGui.GetSelected();
+			if (auto n3d = std::dynamic_pointer_cast<Scene::Node3D>(node)) {
+				glm::mat4 parentGlobal(1.f);
+				for (auto p = n3d->GetParent(); p; p = p->GetParent())
+					parentGlobal = p->GetModel() * parentGlobal;
+
+				glm::mat4 global = parentGlobal * n3d->GetModel();
+
+				if (ImGuizmo::Manipulate(glm::value_ptr(editorCamera.V()), glm::value_ptr(gizmoProj), op, mode, glm::value_ptr(global)))
+				{
+					glm::mat4 local = glm::inverse(parentGlobal) * global;
+
+					glm::vec3 s(glm::length(glm::vec3(local[0])), glm::length(glm::vec3(local[1])), glm::length(glm::vec3(local[2])));
+					glm::mat3 r(glm::vec3(local[0]) / s.x, glm::vec3(local[1]) / s.y, glm::vec3(local[2]) / s.z);
+
+					if (op & ImGuizmo::TRANSLATE) n3d->Position(glm::vec3(local[3]));
+					if (op & ImGuizmo::ROTATE) n3d->RotationQuat(glm::quat_cast(r));
+					if (op & ImGuizmo::SCALE) n3d->Scale(s);
+				}
+			}
+		}
+
+		bool gizmoBusy = ImGuizmo::IsUsing() || ImGuizmo::IsOver();
+
 		ImGui::End();
 		
 		ImGui::Begin("Game");

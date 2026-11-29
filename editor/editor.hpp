@@ -10,6 +10,7 @@
 #include "grid.hpp"
 #include <memory>
 #include "imgui.h"
+#include "ImGuizmo.h"
 #include "inspector.hpp"
 #include "serializer.hpp"
 #include "core/renderPass.hpp"
@@ -43,6 +44,8 @@ namespace REngine::Editor {
 		bool destroyGame = false;
 
 		void GetInGameImages();
+		ImGuizmo::OPERATION op = ImGuizmo::TRANSLATE;
+		ImGuizmo::MODE mode = ImGuizmo::LOCAL;
 
 	public:
 		void Initialize(std::shared_ptr<Core::Swapchain> swapchain);

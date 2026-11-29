@@ -17,6 +17,7 @@ imgui_dep = declare_dependency(
 		'imgui/imgui.cpp',
 		'imgui/backends/imgui_impl_glfw.cpp',
 		'imgui_impl/imgui_impl_vulkan.cpp',
+		'ImGuizmo/src/ImGuizmo.cpp'
 	),
 	include_directories: include_directories(
 		'imgui',
@@ -31,9 +32,10 @@ submodules_inc = include_directories(
 	'VulkanMemoryAllocator/include',
 	'toml.hpp',
 	'../subprojects/sol2/include',
+	'ImGuizmo/src',
 )
 
 submodules_dep = declare_dependency(
-	dependencies: [imgui_dep, glfw_dep, lua_dep, sol2_dep, shaderc_dep],
+	dependencies: [imgui_dep, glfw_dep, lua_dep, sol2_dep, shaderc_dep, imgui_dep],
 	include_directories: submodules_inc
 )
