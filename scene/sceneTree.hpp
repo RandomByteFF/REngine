@@ -45,5 +45,6 @@ namespace REngine::Scene {
 		std::shared_ptr<Node> Find(std::string &name, const Node& root);
 		std::shared_ptr<Node> Find(const char* name, const Node& root);
 		std::shared_ptr<Node> Find(uint32_t id, const Node& root);
+		bool running = false;
 	};
 }

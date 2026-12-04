@@ -73,7 +73,9 @@ namespace REngine::Scene {
 	}
 
 	void SceneTree::Start() {
-
+		root->Traverse([](Node *n) {
+			n->InitializeScript();
+		});
 	}
 
 	void SceneTree::Destroy() {

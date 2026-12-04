@@ -1,11 +1,14 @@
 #pragma once
+#include <filesystem>
 #include <memory>
 #include <vector>
 #include <string>
 #include <glm/gtc/matrix_transform.hpp>
 #include "common/nodeVisitor.hpp"
+#include "sol/forward.hpp"
 #include <iterator>
 #include <functional>
+#include "core/scriptEngine.hpp"
 
 #define VISITOR(parentType) \
 	virtual void AcceptGui(Common::NodeVisitor *visitor) override { \
@@ -20,6 +23,7 @@ namespace REngine::Scene {
 	class Node {
 		Node *parent = nullptr;
 		glm::mat4 identity = glm::mat4(1.f);
+		std::optional<sol::environment> environment;
 		
 	protected:
 		std::vector<std::shared_ptr<Node>> children;
@@ -31,6 +35,7 @@ namespace REngine::Scene {
 		int64_t id = 0;
 		std::string name = "";
 		bool visible = true;
+		std::filesystem::path scriptPath;
 		virtual void Update();
 		virtual void ApplyTransforms();
 
@@ -48,5 +53,6 @@ namespace REngine::Scene {
 		}
 
 		void Traverse(const std::function<void(Node*)> &lambda);
+		void InitializeScript();
 	};
 }

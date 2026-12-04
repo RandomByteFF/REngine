@@ -1,5 +1,8 @@
 #include "sceneTree.hpp"
 #include "imgui.h"
+#include "scene/mesh.hpp"
+#include "scene/node.hpp"
+#include "scene/node3d.hpp"
 #include "scene/portal.hpp"
 #include "scene/sceneTree.hpp"
 #include <memory>
@@ -8,7 +11,7 @@
 #include <iostream>
 
 namespace {
-	std::array<std::string, 1> nodes = {"Portal"};
+	std::array<std::string, 3> nodes = {"Node", "Node3D", "Mesh"};
 }
 
 namespace REngine::Editor {
@@ -82,10 +85,16 @@ namespace REngine::Editor {
 		}
 
 		if (selected == 0) {
-			auto newNode = std::dynamic_pointer_cast<Scene::Node>(std::make_shared<Scene::Portal>());
+			auto newNode = std::dynamic_pointer_cast<Scene::Node>(std::make_shared<Scene::Node>());
 			tree->GetRoot()->AddChild(newNode);
-			auto mesh = std::make_shared<Scene::PortalMesh>();
-			newNode->AddChild(mesh);
+		}
+		else if (selected == 1) {
+			auto newNode = std::dynamic_pointer_cast<Scene::Node>(std::make_shared<Scene::Node3D>());
+			tree->GetRoot()->AddChild(newNode);
+		}
+		else if (selected == 2) {
+			auto newNode = std::dynamic_pointer_cast<Scene::Node>(std::make_shared<Scene::Mesh>());
+			tree->GetRoot()->AddChild(newNode);
 		}
 
 	}

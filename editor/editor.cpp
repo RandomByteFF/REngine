@@ -115,7 +115,6 @@ namespace REngine::Editor {
 			gameView.Stop();
 			gameRunning = false;
 		}
-		sceneTree->Update(); // FIXME: this shouldn't be here
 		auto cb = Core::RenderStore::Get().lock()->cb;
 		if (Input::Mouse::Scroll() != 0.f) {
 			orbitDistance -= Input::Mouse::Scroll() * (Input::Keyboard::IsDown(GLFW_KEY_LEFT_SHIFT) ? SCROLL_FAST_SENSITIVITY : SCROLL_SENSITIVITY);
@@ -134,6 +133,7 @@ namespace REngine::Editor {
 		}
 
 		if (gameRunning) {
+			sceneTree->Update();
 			gameView.Render();
 		}
 
@@ -245,6 +245,7 @@ namespace REngine::Editor {
 				gameView.Initialize();
 				gameView.SetTree(sceneTree);
 				GetInGameImages();
+				sceneTree->Start();
 			}
 		}
 		ImGui::End();

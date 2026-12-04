@@ -1,5 +1,8 @@
 #include "node.hpp"
+#include "core/scriptEngine.hpp"
 #include "sceneTree.hpp"
+#include <iostream>
+#include <optional>
 
 namespace REngine::Scene {
 	void Node::EnteredTree() {
@@ -9,6 +12,7 @@ namespace REngine::Scene {
 	}
 
 	void Node::Update() {
+		if (environment.has_value()) Core::ScriptEngine::Get().CallFunctionIfExists("update", *environment);
 		for (auto i : children) i->Update();
 	}
 
@@ -30,6 +34,9 @@ namespace REngine::Scene {
 		ApplyTransforms();
 	}
 	void Node::Destroy() {
+		if (environment.has_value()) {
+			environment.reset();
+		}
 		for (auto i : children) i->Destroy();
 	}
 	
@@ -40,5 +47,14 @@ namespace REngine::Scene {
 	void Node::Traverse(const std::function<void(Node *)> &lambda){
 		lambda(this);
 		for (auto i : children) i->Traverse(lambda);
+	}
+
+	void Node::InitializeScript() {
+		if (environment.has_value()) {
+			environment.reset();
+		}
+		if (scriptPath != ""){
+			environment = Core::ScriptEngine::Get().ReadScript(scriptPath);
+		}
 	}
 }

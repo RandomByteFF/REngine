@@ -15,8 +15,16 @@ namespace REngine::Editor {
 		// node->name.copy(name, sizeof(name) - 1);
 		sprintf(name, "%.29s", node->name.c_str());
 		ImGui::SeparatorText("Node");
+		ImGui::Text("Name");
 		ImGui::InputText("##Name", name, sizeof(name));
 		node->name = name;
+		
+		ImGui::SeparatorText("Script file");
+		char script[260];
+		snprintf(script, sizeof(script), "%s", node->scriptPath.string().c_str());
+		if (ImGui::InputText("##Script", script, sizeof(script))) {
+			node->scriptPath = script;
+		}
 	}
 
 	void InspectorVisitor::Visit(Scene::Node3D *node) {
