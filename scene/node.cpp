@@ -1,5 +1,6 @@
 #include "node.hpp"
 #include "core/scriptEngine.hpp"
+#include "core/time.hpp"
 #include "sceneTree.hpp"
 #include <iostream>
 #include <optional>
@@ -12,7 +13,7 @@ namespace REngine::Scene {
 	}
 
 	void Node::Update() {
-		if (environment.has_value()) Core::ScriptEngine::Get().CallFunctionIfExists("update", *environment);
+		if (environment.has_value()) Core::ScriptEngine::Get().CallFunctionIfExists("update", *environment, Core::Time::Delta());
 		for (auto i : children) i->Update();
 	}
 
@@ -54,7 +55,7 @@ namespace REngine::Scene {
 			environment.reset();
 		}
 		if (scriptPath != ""){
-			environment = Core::ScriptEngine::Get().ReadScript(scriptPath);
+			environment = Core::ScriptEngine::Get().ReadScript(scriptPath, this);
 		}
 	}
 }

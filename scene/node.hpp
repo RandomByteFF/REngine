@@ -8,7 +8,7 @@
 #include "sol/forward.hpp"
 #include <iterator>
 #include <functional>
-#include "core/scriptEngine.hpp"
+#include <sol/sol.hpp>
 
 #define VISITOR(parentType) \
 	virtual void AcceptGui(Common::NodeVisitor *visitor) override { \
